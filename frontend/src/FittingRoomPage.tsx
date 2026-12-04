@@ -247,6 +247,32 @@ function makeCutout(src: string): Promise<Cutout | null> {
             if (i >= W) grow(i, i - W);
             if (i < W * (H - 1)) grow(i, i + W);
           }
+          // Pale stripes can let the backdrop leak into the garment. Close narrow
+          // gaps that have fabric just above and just below (the gap between two
+          // trouser legs has none below, so it stays open).
+          const CLOSE = 9;
+          const refill: number[] = [];
+          for (let x = 0; x < W; x++) {
+            let above = CLOSE + 1; // rows since the last fabric pixel
+            const run: number[] = [];
+            for (let y = 0; y < H; y++) {
+              const i = y * W + x;
+              if (!gone[i]) {
+                if (run.length && above <= CLOSE && run.length <= CLOSE) {
+                  refill.push(...run);
+                }
+                run.length = 0;
+                above = 0;
+              } else {
+                above += 1;
+                if (above <= CLOSE) run.push(i);
+                else run.length = 0;
+              }
+            }
+          }
+          refill.forEach((i) => {
+            gone[i] = 0;
+          });
           // shave 3px off the garment edge so no pale rim of backdrop is left
           for (let pass = 0; pass < 3; pass++) {
             const edge: number[] = [];
