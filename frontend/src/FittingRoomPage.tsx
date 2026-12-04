@@ -103,7 +103,7 @@ const POSES: Pose[] = [
     },
     fit: {
       top: { x0: 205, y0: 262, x1: 740, y1: 850 },
-      jeans: { x0: 290, y0: 640, x1: 715, y1: 1440 },
+      jeans: { x0: 292, y0: 615, x1: 712, y1: 1440 },
       shorts: { x0: 295, y0: 640, x1: 705, y1: 1060 },
       skirt: { x0: 280, y0: 630, x1: 720, y1: 1120 },
       dress: { x0: 240, y0: 262, x1: 720, y1: 1180 },
@@ -152,7 +152,7 @@ const POSES: Pose[] = [
     },
     fit: {
       top: { x0: 262, y0: 255, x1: 706, y1: 845 },
-      jeans: { x0: 278, y0: 650, x1: 700, y1: 1470 },
+      jeans: { x0: 285, y0: 622, x1: 695, y1: 1470 },
       shorts: { x0: 300, y0: 650, x1: 675, y1: 1060 },
       skirt: { x0: 285, y0: 640, x1: 690, y1: 1120 },
       dress: { x0: 270, y0: 255, x1: 700, y1: 1180 },
@@ -484,7 +484,7 @@ function photoRect(key: string, pose: Pose, cut: Cutout): Box | null {
     h = clamp((w * cut.h) / cut.w, th * 0.7, th * 1.08);
   } else {
     h = th;
-    w = clamp((h * cut.w) / cut.h, tw * 0.9, tw * 1.25);
+    w = clamp((h * cut.w) / cut.h, tw * 0.9, tw * 1.12);
   }
   return { x: t.x0 + (tw - w) / 2, y: t.y0, w, h };
 }
