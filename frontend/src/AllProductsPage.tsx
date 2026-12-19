@@ -6,6 +6,7 @@ import type { CategoryKey } from "./fashion";
 import NavMenu from "./NavMenu";
 import ProductArt from "./ProductArt";
 import "./shopfilters.css";
+import { loadFavs, saveFavs } from "./favs";
 
 const TYPES = [
   { key: "all", label: "All types", keys: [] as string[] },
@@ -54,6 +55,16 @@ export default function AllProductsPage({
   const [sort, setSort] = useState("new");
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [inStock, setInStock] = useState(false);
+  const [favs, setFavs] = useState<number[]>(loadFavs);
+  const [onlyFavs, setOnlyFavs] = useState(false);
+
+  function toggleFav(id: number) {
+    setFavs((old) => {
+      const next = old.includes(id) ? old.filter((x) => x !== id) : [...old, id];
+      saveFavs(next);
+      return next;
+    });
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -120,6 +131,7 @@ export default function AllProductsPage({
       if (keys.length && !keys.includes(p.imageKey ?? "")) return false;
       if (Number(p.price) > limit) return false;
       if (inStock && p.quantity <= 0) return false;
+      if (onlyFavs && !favs.includes(p.id)) return false;
       if (!q) return true;
       return (
         p.name.toLowerCase().includes(q) ||
@@ -131,13 +143,14 @@ export default function AllProductsPage({
     else if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
     else list.sort((a, b) => b.id - a.id);
     return list;
-  }, [products, query, category, type, sort, limit, inStock]);
+  }, [products, query, category, type, sort, limit, inStock, onlyFavs, favs]);
 
-  const filtered = type !== "all" || inStock || query !== "" || limit < priceTop;
+  const filtered = type !== "all" || inStock || onlyFavs || query !== "" || limit < priceTop;
   function clearFilters() {
     setQuery("");
     setType("all");
     setInStock(false);
+    setOnlyFavs(false);
     setMaxPrice(null);
   }
 
@@ -284,6 +297,10 @@ export default function AllProductsPage({
                   <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />
                   In stock only
                 </label>
+                <label className="sf-stock">
+                  <input type="checkbox" checked={onlyFavs} onChange={(e) => setOnlyFavs(e.target.checked)} />
+                  Favourites ({favs.length})
+                </label>
                 {filtered && (
                   <button type="button" className="shop-btn sf-clear" onClick={clearFilters}>
                     Clear filters
@@ -291,14 +308,28 @@ export default function AllProductsPage({
                 )}
               </div>
               {visible.length === 0 ? (
-                <p className="state">Nothing found. Try clearing the filters.</p>
+                <p className="state">
+                  {onlyFavs && favs.length === 0
+                    ? "No favourites yet. Tap the heart on a product to save it."
+                    : "Nothing found. Try clearing the filters."}
+                </p>
               ) : (
                 <ul className="product-grid">
                   {visible.map((p) => {
                     const colors = splitList(p.colors);
                     const out = p.quantity <= 0;
                     return (
-                      <li key={p.id}>
+                      <li key={p.id} className="sf-card">
+                        <button
+                          type="button"
+                          className={favs.includes(p.id) ? "shop-btn sf-heart on" : "shop-btn sf-heart"}
+                          aria-pressed={favs.includes(p.id)}
+                          aria-label={favs.includes(p.id) ? `Remove ${p.name} from favourites` : `Add ${p.name} to favourites`}
+                          title={favs.includes(p.id) ? "Remove from favourites" : "Save to favourites"}
+                          onClick={() => toggleFav(p.id)}
+                        >
+                          {favs.includes(p.id) ? "♥" : "♡"}
+                        </button>
                         <button
                           type="button"
                           className="product-card"
