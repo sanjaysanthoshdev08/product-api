@@ -302,3 +302,58 @@ export async function deleteLook(token: string, id: number): Promise<void> {
   });
   if (!res.ok) throw new ApiError(res.status, await readError(res));
 }
+
+// ---- Orders ----
+
+export interface OrderLine {
+  productId: number;
+  productName: string;
+  imageUrl: string | null;
+  size: string | null;
+  color: string | null;
+  unitPrice: number;
+  quantity: number;
+}
+
+export interface Order {
+  id: number;
+  username: string;
+  status: string;
+  total: number;
+  fullName: string;
+  phone: string;
+  address: string;
+  city: string;
+  postcode: string;
+  createdAt: string;
+  items: OrderLine[];
+}
+
+export interface OrderInput {
+  items: { productId: number; quantity: number; size: string | null; color: string | null }[];
+  fullName: string;
+  phone: string;
+  address: string;
+  city: string;
+  postcode: string;
+}
+
+// POST /api/v1/orders -> 201. 409 means an item is sold out or short of stock.
+export async function placeOrder(token: string, input: OrderInput): Promise<Order> {
+  const res = await fetch("/api/v1/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw new ApiError(res.status, await readError(res));
+  return res.json();
+}
+
+export async function fetchMyOrders(token: string, signal?: AbortSignal): Promise<Order[]> {
+  const res = await fetch("/api/v1/orders", {
+    headers: { Authorization: `Bearer ${token}` },
+    signal,
+  });
+  if (!res.ok) throw new ApiError(res.status, await readError(res));
+  return res.json();
+}

@@ -5,6 +5,9 @@ import AddProductPage from "./AddProductPage";
 import EditProductPage from "./EditProductPage";
 import FittingRoomPage from "./FittingRoomPage";
 import OutfitPage from "./OutfitPage";
+import BagPage from "./BagPage";
+import { addToItems, loadBagItems, saveBagItems, totalQuantity } from "./bag";
+import type { BagAdd, BagItem } from "./bag";
 import LooksPage from "./LooksPage";
 import { OUTFIT_SLOTS, loadOutfit, saveOutfit } from "./outfit";
 import ForgotPasswordPage from "./ForgotPasswordPage";
@@ -21,16 +24,6 @@ function readResetToken(): string | null {
 }
 
 const STORAGE_KEY = "product-api-session";
-const BAG_KEY = "product-api-bag";
-
-function loadBag(): number {
-  try {
-    const n = Number(localStorage.getItem(BAG_KEY));
-    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
-  } catch {
-    return 0;
-  }
-}
 
 function loadSession(): AuthResponse | null {
   try {
@@ -55,7 +48,9 @@ export default function App() {
   const [adding, setAdding] = useState(false);
   // Which product listing is open: the admin table or the All Products grid.
   const [showAll, setShowAll] = useState(false);
-  const [bagCount, setBagCount] = useState(loadBag);
+  const [bagItems, setBagItems] = useState<BagItem[]>(loadBagItems);
+  const bagCount = totalQuantity(bagItems);
+  const [bagOpen, setBagOpen] = useState(false);
   // Fitting room: open flag, plus a product to put on the model when it opens
   const [fitting, setFitting] = useState(false);
   const [tryOnId, setTryOnId] = useState<number | null>(null);
@@ -95,16 +90,25 @@ export default function App() {
     setAtHome(false);
   }
 
-  function handleAddToBag() {
-    setBagCount((n) => {
-      const next = n + 1;
-      try {
-        localStorage.setItem(BAG_KEY, String(next));
-      } catch {
-        // storage unavailable: the count lasts until reload
-      }
+  function handleAddToBag(item: BagAdd) {
+    setBagItems((old) => {
+      const next = addToItems(old, item);
+      saveBagItems(next);
       return next;
     });
+  }
+
+  function updateBag(next: BagItem[]) {
+    setBagItems(next);
+    saveBagItems(next);
+  }
+
+  function openBag() {
+    setSelectedId(null);
+    setFitting(false);
+    setOutfitOpen(false);
+    setAtHome(false);
+    setBagOpen(true);
   }
   const [editingId, setEditingId] = useState<number | null>(null);
   // After signing in (or reloading while signed in) the user lands on Home.
@@ -139,6 +143,7 @@ export default function App() {
     setTryOnId(null);
     setOutfitOpen(false);
     setLooksOpen(false);
+    setBagOpen(false);
     setAtHome(true);
     setView("home");
   }, []);
@@ -210,6 +215,28 @@ export default function App() {
         />
       );
     }
+    if (bagOpen) {
+      return (
+        <BagPage
+          session={session}
+          items={bagItems}
+          onChange={updateBag}
+          onBack={() => {
+            setBagOpen(false);
+            setShowAll(true);
+          }}
+          onHome={() => {
+            setBagOpen(false);
+            setAtHome(true);
+          }}
+          onSelectProduct={(id) => {
+            setBagOpen(false);
+            setSelectedId(id);
+          }}
+          onLogout={handleLogout}
+        />
+      );
+    }
     if (outfitOpen) {
       return (
         <OutfitPage
@@ -257,6 +284,7 @@ export default function App() {
           initialProductId={tryOnId}
           initialProductIds={tryOnIds}
           onAddToBag={handleAddToBag}
+          onOpenBag={openBag}
           onHome={() => {
             setFitting(false);
             setAtHome(true);
@@ -280,6 +308,7 @@ export default function App() {
           productId={selectedId}
           bagCount={bagCount}
           onAddToBag={handleAddToBag}
+          onOpenBag={openBag}
           onTryOn={(id) => openFitting(id)}
           inOutfit={outfitIds.includes(selectedId)}
           outfitFull={outfitIds.length >= OUTFIT_SLOTS}
@@ -295,6 +324,7 @@ export default function App() {
         <AllProductsPage
           session={session}
           bagCount={bagCount}
+          onOpenBag={openBag}
           onSelectProduct={setSelectedId}
           onLogout={handleLogout}
           onHome={() => setAtHome(true)}

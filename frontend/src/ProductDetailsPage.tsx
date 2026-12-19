@@ -10,12 +10,14 @@ import {
   splitList,
 } from "./fashion";
 import ProductArt from "./ProductArt";
+import type { BagAdd } from "./bag";
 
 interface Props {
   session: AuthResponse;
   productId: number;
   bagCount: number;
-  onAddToBag: () => void;
+  onAddToBag: (item: BagAdd) => void;
+  onOpenBag?: () => void;
   onTryOn: (productId: number) => void;
   // My Outfit (optional so the page still works without it)
   inOutfit?: boolean;
@@ -31,6 +33,7 @@ export default function ProductDetailsPage({
   productId,
   bagCount,
   onAddToBag,
+  onOpenBag,
   onTryOn,
   inOutfit = false,
   outfitFull = false,
@@ -92,7 +95,8 @@ export default function ProductDetailsPage({
 
   function handleAdd() {
     if (needsSize || soldOut) return;
-    onAddToBag();
+    if (!product) return;
+    onAddToBag({ productId: product.id, size, color });
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1800);
   }
@@ -103,7 +107,22 @@ export default function ProductDetailsPage({
         <header className="topbar">
           <h1>Product details</h1>
           <div className="user">
-            <span className="bag-pill">Bag ({bagCount})</span>
+            <span
+              className="bag-pill"
+              role={onOpenBag ? "button" : undefined}
+              tabIndex={onOpenBag ? 0 : undefined}
+              style={onOpenBag ? { cursor: "pointer" } : undefined}
+              title={onOpenBag ? "Open your bag" : undefined}
+              onClick={onOpenBag}
+              onKeyDown={(e) => {
+                if (onOpenBag && (e.key === "Enter" || e.key === " ")) {
+                  e.preventDefault();
+                  onOpenBag();
+                }
+              }}
+            >
+              Bag ({bagCount})
+            </span>
             <span>
               {session.username} <small>({session.role})</small>
             </span>

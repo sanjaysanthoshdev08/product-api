@@ -28,6 +28,7 @@ const FETCH_SIZE = 100;
 interface Props {
   session: AuthResponse;
   bagCount: number;
+  onOpenBag?: () => void;
   onSelectProduct: (id: number) => void;
   onLogout: () => void;
   onHome: () => void;
@@ -39,6 +40,7 @@ interface Props {
 export default function AllProductsPage({
   session,
   bagCount,
+  onOpenBag,
   onSelectProduct,
   onLogout,
   onHome,
@@ -181,7 +183,21 @@ export default function AllProductsPage({
             extraClassName="user"
             extra={
               <>
-                <span className="bag-pill" aria-label={`Bag, ${bagCount} items`}>
+                <span
+                  className="bag-pill"
+                  aria-label={`Bag, ${bagCount} items`}
+                  role={onOpenBag ? "button" : undefined}
+                  tabIndex={onOpenBag ? 0 : undefined}
+                  style={onOpenBag ? { cursor: "pointer" } : undefined}
+                  title={onOpenBag ? "Open your bag" : undefined}
+                  onClick={onOpenBag}
+                  onKeyDown={(e) => {
+                    if (onOpenBag && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      onOpenBag();
+                    }
+                  }}
+                >
                   Bag ({bagCount})
                 </span>
                 <span>

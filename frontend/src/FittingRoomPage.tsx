@@ -5,6 +5,7 @@ import type { AuthResponse, Product } from "./api";
 import { CATEGORY_TABS, colorHex, imageList, money, productRef, splitList } from "./fashion";
 import type { CategoryKey } from "./fashion";
 import ProductArt, { Garment } from "./ProductArt";
+import type { BagAdd } from "./bag";
 
 const FETCH_SIZE = 100;
 const NO_LOOK =
@@ -713,6 +714,7 @@ export default function FittingRoomPage({
   initialProductId,
   initialProductIds = [],
   onAddToBag,
+  onOpenBag,
   onHome,
   onProducts,
   onAllProducts,
@@ -723,7 +725,8 @@ export default function FittingRoomPage({
   initialProductId: number | null;
   // Several products to put on at once (from My Outfit)
   initialProductIds?: number[];
-  onAddToBag: () => void;
+  onAddToBag: (item: BagAdd) => void;
+  onOpenBag?: () => void;
   onHome: () => void;
   onProducts: () => void;
   onAllProducts: () => void;
@@ -961,7 +964,9 @@ export default function FittingRoomPage({
       setNote("Pick a size for each item before adding to your bag.");
       return;
     }
-    wornList.forEach(() => onAddToBag());
+    wornList.forEach(([, w]) =>
+      onAddToBag({ productId: w.product.id, size: w.size, color: w.color }),
+    );
     setNote(`Added ${wornList.length} item${wornList.length === 1 ? "" : "s"} to your bag.`);
   }
 
@@ -1055,7 +1060,20 @@ export default function FittingRoomPage({
             Product<sup>API</sup>
           </div>
           <div className="fr-head-right" ref={menuRef}>
-            <span className="fr-bag">
+            <span
+              className="fr-bag"
+              role={onOpenBag ? "button" : undefined}
+              tabIndex={onOpenBag ? 0 : undefined}
+              style={onOpenBag ? { cursor: "pointer" } : undefined}
+              title={onOpenBag ? "Open your bag" : undefined}
+              onClick={onOpenBag}
+              onKeyDown={(e) => {
+                if (onOpenBag && (e.key === "Enter" || e.key === " ")) {
+                  e.preventDefault();
+                  onOpenBag();
+                }
+              }}
+            >
               {Icon.bag}
               Bag ({bagCount})
             </span>
