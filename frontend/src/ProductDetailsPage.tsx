@@ -10,6 +10,7 @@ import {
   splitList,
 } from "./fashion";
 import ProductArt from "./ProductArt";
+import Reviews from "./Reviews";
 import type { BagAdd } from "./bag";
 
 interface Props {
@@ -150,6 +151,7 @@ export default function ProductDetailsPage({
             </div>
           </main>
         ) : product ? (
+          <>
           <main className="detail-grid">
             <section className="detail-art">
               {shownPhoto ? (
@@ -293,6 +295,8 @@ export default function ProductDetailsPage({
               )}
             </section>
           </main>
+          <Reviews session={session} productId={product.id} onLogout={onLogout} />
+          </>
         ) : null}
       </div>
     </div>

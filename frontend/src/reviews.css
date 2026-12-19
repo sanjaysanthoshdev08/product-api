@@ -1,0 +1,230 @@
+/* Stars, reviews on the product page, rating on shop cards */
+.stars {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.stars-back {
+  color: #d9d9d9;
+}
+
+.stars-front {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  color: #f5a623;
+}
+
+.rv {
+  display: grid;
+  gap: 1.2rem;
+  margin-top: 1.2rem;
+}
+
+.rv h2,
+.rv h3 {
+  margin: 0;
+}
+
+.rv h3 {
+  font-size: 1rem;
+}
+
+.rv-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 3rem;
+  align-items: center;
+}
+
+.rv-avg {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: start;
+}
+
+.rv-avg strong {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.rv-avg span:last-child {
+  color: #666;
+  font-size: 0.88rem;
+}
+
+.rv-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+  min-width: 220px;
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+
+.rv-bars li {
+  display: grid;
+  grid-template-columns: 2rem 1fr 2rem;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.82rem;
+  color: #555;
+}
+
+.rv-bar {
+  height: 8px;
+  border-radius: 99px;
+  background: #ececec;
+  overflow: hidden;
+}
+
+.rv-bar i {
+  display: block;
+  height: 100%;
+  background: #f5a623;
+}
+
+.rv-form {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+  border: 1px solid #e3e3e3;
+  border-radius: 14px;
+}
+
+.rv-form textarea {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+}
+
+.rv-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.rv .rv-pick button.rv-star {
+  padding: 0 0.1rem;
+  border: none;
+  background: none;
+  color: #d0d0d0;
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.rv .rv-pick button.rv-star.on {
+  color: #f5a623;
+}
+
+.rv-word {
+  margin-left: 0.6rem;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.rv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.rv .rv-actions button.rv-btn {
+  padding: 0.6rem 1.2rem;
+  border: 1px solid #111;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.rv .rv-actions button.rv-btn:disabled {
+  opacity: 0.5;
+}
+
+.rv-err {
+  color: #b3261e;
+  font-size: 0.88rem;
+}
+
+.rv-ok {
+  color: #1b7f3b;
+  font-size: 0.88rem;
+}
+
+.rv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.rv-list li {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #eee;
+}
+
+.rv-list li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.rv-list p {
+  margin: 0.4rem 0 0;
+  white-space: pre-wrap;
+}
+
+.rv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+}
+
+.rv-badge {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: #e7f6ec;
+  color: #1b7f3b;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.rv-date {
+  color: #888;
+  font-size: 0.82rem;
+}
+
+.rv .rv-head button.rv-link {
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #b3261e;
+  text-decoration: underline;
+  font-size: 0.82rem;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.card-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: #666;
+}

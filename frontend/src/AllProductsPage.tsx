@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { ApiError, fetchProducts } from "./api";
-import type { AuthResponse, Product } from "./api";
+import { ApiError, fetchProducts, fetchReviewSummaries } from "./api";
+import type { AuthResponse, Product, ReviewSummary } from "./api";
 import { CATEGORY_TABS, colorHex, imageList, money, splitList } from "./fashion";
 import type { CategoryKey } from "./fashion";
 import NavMenu from "./NavMenu";
 import ProductArt from "./ProductArt";
 import "./shopfilters.css";
+import "./reviews.css";
+import Stars from "./Stars";
 import { loadFavs, saveFavs } from "./favs";
 
 const TYPES = [
@@ -57,6 +59,7 @@ export default function AllProductsPage({
   const [sort, setSort] = useState("new");
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [inStock, setInStock] = useState(false);
+  const [ratings, setRatings] = useState<Record<number, ReviewSummary>>({});
   const [favs, setFavs] = useState<number[]>(loadFavs);
   const [onlyFavs, setOnlyFavs] = useState(false);
 
@@ -106,6 +109,15 @@ export default function AllProductsPage({
 
     return () => controller.abort();
   }, [session.token, reloadKey, onLogout]);
+
+  // Star ratings are a bonus: if they cannot load, the shop still works
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchReviewSummaries(session.token, controller.signal)
+      .then((list) => setRatings(Object.fromEntries(list.map((s) => [s.productId, s]))))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [session.token]);
 
   const counts = useMemo(() => {
     const c: Record<CategoryKey, number> = { ALL: 0, MEN: 0, WOMEN: 0, KIDS: 0 };
@@ -369,6 +381,12 @@ export default function AllProductsPage({
                             {out && <span className="sold-out">Sold out</span>}
                           </span>
                           <span className="product-card-name">{p.name}</span>
+                          {ratings[p.id] && (
+                            <span className="card-rating">
+                              <Stars value={ratings[p.id].average} />
+                              {ratings[p.id].average.toFixed(1)} ({ratings[p.id].count})
+                            </span>
+                          )}
                           <span className="product-card-foot">
                             <strong>{money(p.price)}</strong>
                             <span className="dots" aria-hidden="true">

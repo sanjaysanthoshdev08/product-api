@@ -393,3 +393,70 @@ export async function uploadProductPhoto(token: string, file: File): Promise<str
   const body = await res.json();
   return body.url as string;
 }
+
+// ---- Reviews ----
+
+export interface Review {
+  id: number;
+  productId: number;
+  username: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+  verified: boolean; // the writer has ordered this product
+}
+
+export interface ReviewSummary {
+  productId: number;
+  average: number;
+  count: number;
+}
+
+export async function fetchReviews(
+  token: string,
+  productId: number,
+  signal?: AbortSignal,
+): Promise<Review[]> {
+  const res = await fetch(`/api/v1/reviews?productId=${productId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal,
+  });
+  if (!res.ok) throw new ApiError(res.status, await readError(res));
+  return res.json();
+}
+
+export async function fetchReviewSummaries(
+  token: string,
+  signal?: AbortSignal,
+): Promise<ReviewSummary[]> {
+  const res = await fetch("/api/v1/reviews/summary", {
+    headers: { Authorization: `Bearer ${token}` },
+    signal,
+  });
+  if (!res.ok) throw new ApiError(res.status, await readError(res));
+  return res.json();
+}
+
+// A second review of the same product by the same user replaces the first
+export async function saveReview(
+  token: string,
+  productId: number,
+  rating: number,
+  comment: string,
+): Promise<Review> {
+  const res = await fetch("/api/v1/reviews", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ productId, rating, comment }),
+  });
+  if (!res.ok) throw new ApiError(res.status, await readError(res));
+  return res.json();
+}
+
+export async function deleteReview(token: string, id: number): Promise<void> {
+  const res = await fetch(`/api/v1/reviews/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new ApiError(res.status, await readError(res));
+}
