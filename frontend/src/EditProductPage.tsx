@@ -89,6 +89,8 @@ export default function EditProductPage({
         <p className="state">Loading product…</p>
       ) : (
         <ProductForm
+          token={session.token}
+          onUnauthorized={onLogout}
           initial={{
             name: product.name,
             description: product.description ?? "",
@@ -98,6 +100,7 @@ export default function EditProductPage({
             colors: product.colors ?? "",
             sizes: product.sizes ?? "",
             imageKey: product.imageKey ?? "",
+            imageUrl: product.imageUrl ?? "",
           }}
           submitLabel="Save changes"
           submittingLabel="Saving…"

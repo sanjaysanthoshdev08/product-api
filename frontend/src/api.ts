@@ -149,6 +149,7 @@ export interface ProductInput {
   colors?: string;
   sizes?: string;
   imageKey?: string;
+  imageUrl?: string; // comma-separated photo addresses, front first
 }
 
 // POST /api/v1/products (ADMIN only) -> 201 ProductResponse.
@@ -377,4 +378,18 @@ export async function setOrderStatus(token: string, id: number, status: string):
   });
   if (!res.ok) throw new ApiError(res.status, await readError(res));
   return res.json();
+}
+
+// ADMIN only: uploads one product photo and returns its address
+export async function uploadProductPhoto(token: string, file: File): Promise<string> {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch("/api/v1/product-images", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
+  if (!res.ok) throw new ApiError(res.status, await readError(res));
+  const body = await res.json();
+  return body.url as string;
 }

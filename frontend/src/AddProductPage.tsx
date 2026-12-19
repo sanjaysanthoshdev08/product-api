@@ -50,6 +50,8 @@ export default function AddProductPage({ session, onDone, onLogout }: Props) {
       </header>
 
       <ProductForm
+        token={session.token}
+        onUnauthorized={onLogout}
         submitLabel="Add product"
         submittingLabel="Saving…"
         error={error}

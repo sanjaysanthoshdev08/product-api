@@ -1,0 +1,58 @@
+/* Photo uploader inside the Add / Edit product form */
+.pp-box {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.pp-label {
+  font-weight: 600;
+}
+
+.pp-hint {
+  margin: 0;
+  color: #666;
+  font-size: 0.85rem;
+}
+
+.pp-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.pp-item {
+  display: grid;
+  gap: 0.3rem;
+  justify-items: center;
+  width: 110px;
+}
+
+.pp-item img {
+  width: 110px;
+  height: 140px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #f1f1f3;
+}
+
+.pp-item .pp-tag {
+  font-size: 0.75rem;
+  color: #666;
+}
+
+.pp-item button {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.78rem;
+}
+
+.pp-error {
+  margin: 0;
+  color: #b3261e;
+  font-size: 0.88rem;
+}
+
+.pp-busy {
+  margin: 0;
+  color: #666;
+  font-size: 0.88rem;
+}
