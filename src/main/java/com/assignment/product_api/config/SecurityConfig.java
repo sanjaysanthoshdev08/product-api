@@ -111,6 +111,12 @@ public class SecurityConfig {
                                 "/api/v1/looks/**"
                         ).hasRole("ADMIN")
 
+                        // All customers' orders -> ADMIN only (own orders: any signed-in user)
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/orders/all"
+                        ).hasRole("ADMIN")
+
                         // GET products -> USER or ADMIN
                         .requestMatchers(
                                 HttpMethod.GET,

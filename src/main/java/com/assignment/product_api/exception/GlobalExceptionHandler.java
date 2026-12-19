@@ -50,6 +50,15 @@ public class GlobalExceptionHandler {
                 exception.getMessage(), request);
     }
 
+    @ExceptionHandler(OrderException.class)
+    public ResponseEntity<ErrorResponse> handleOrder(
+            OrderException exception,
+            HttpServletRequest request) {
+
+        return build(exception.getStatus(), "Order failed",
+                exception.getMessage(), request);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(
             MethodArgumentNotValidException exception,
