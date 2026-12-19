@@ -82,6 +82,18 @@ public class SecurityConfig {
                                 "/error"
                         ).permitAll()
 
+                        // Product photos: anyone can view (image tags send no token)
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/product-images/**"
+                        ).permitAll()
+
+                        // Product photos: upload -> ADMIN only
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/product-images/**"
+                        ).hasRole("ADMIN")
+
                         // CREATE product -> ADMIN only
                         .requestMatchers(
                                 HttpMethod.POST,
