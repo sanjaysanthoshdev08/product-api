@@ -5,6 +5,22 @@ import { CATEGORY_TABS, colorHex, imageList, money, splitList } from "./fashion"
 import type { CategoryKey } from "./fashion";
 import NavMenu from "./NavMenu";
 import ProductArt from "./ProductArt";
+import "./shopfilters.css";
+
+const TYPES = [
+  { key: "all", label: "All types", keys: [] as string[] },
+  { key: "jacket", label: "Jackets", keys: ["jacket"] },
+  { key: "jeans", label: "Trousers", keys: ["jeans", "shorts"] },
+  { key: "tshirt", label: "T-shirts", keys: ["tshirt"] },
+  { key: "shirt", label: "Shirts", keys: ["shirt"] },
+];
+
+const SORTS = [
+  { key: "new", label: "Newest" },
+  { key: "low", label: "Price: low to high" },
+  { key: "high", label: "Price: high to low" },
+  { key: "name", label: "Name A–Z" },
+];
 
 const FETCH_SIZE = 100;
 
@@ -34,6 +50,10 @@ export default function AllProductsPage({
   const [reloadKey, setReloadKey] = useState(0);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryKey>("ALL");
+  const [type, setType] = useState("all");
+  const [sort, setSort] = useState("new");
+  const [maxPrice, setMaxPrice] = useState<number | null>(null);
+  const [inStock, setInStock] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -85,17 +105,41 @@ export default function AllProductsPage({
     return c;
   }, [products]);
 
+  // highest price in the shop, used as the top of the price slider
+  const priceTop = useMemo(
+    () => Math.ceil(Math.max(0, ...(products ?? []).map((p) => Number(p.price)))),
+    [products],
+  );
+  const limit = maxPrice ?? priceTop;
+
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (products ?? []).filter((p) => {
+    const keys = TYPES.find((t) => t.key === type)?.keys ?? [];
+    const list = (products ?? []).filter((p) => {
       if (category !== "ALL" && p.category !== category) return false;
+      if (keys.length && !keys.includes(p.imageKey ?? "")) return false;
+      if (Number(p.price) > limit) return false;
+      if (inStock && p.quantity <= 0) return false;
       if (!q) return true;
       return (
         p.name.toLowerCase().includes(q) ||
         (p.description ?? "").toLowerCase().includes(q)
       );
     });
-  }, [products, query, category]);
+    if (sort === "low") list.sort((a, b) => Number(a.price) - Number(b.price));
+    else if (sort === "high") list.sort((a, b) => Number(b.price) - Number(a.price));
+    else if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+    else list.sort((a, b) => b.id - a.id);
+    return list;
+  }, [products, query, category, type, sort, limit, inStock]);
+
+  const filtered = type !== "all" || inStock || query !== "" || limit < priceTop;
+  function clearFilters() {
+    setQuery("");
+    setType("all");
+    setInStock(false);
+    setMaxPrice(null);
+  }
 
   return (
     <div className="page-products shop">
@@ -196,12 +240,58 @@ export default function AllProductsPage({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
+                <label className="sf-sort">
+                  Sort
+                  <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort products">
+                    {SORTS.map((o) => (
+                      <option key={o.key} value={o.key}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <span className="all-count">
                   {visible.length} item{visible.length === 1 ? "" : "s"}
                 </span>
               </div>
+              <div className="sf-filters">
+                <div className="sf-chips" role="group" aria-label="Type">
+                  {TYPES.map((t) => (
+                    <button
+                      key={t.key}
+                      type="button"
+                      className={type === t.key ? "shop-btn tab active" : "shop-btn tab"}
+                      aria-pressed={type === t.key}
+                      onClick={() => setType(t.key)}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <label className="sf-price">
+                  Up to <strong>{money(limit)}</strong>
+                  <input
+                    type="range"
+                    min={0}
+                    max={priceTop}
+                    step={5}
+                    value={limit}
+                    aria-label="Maximum price"
+                    onChange={(e) => setMaxPrice(Number(e.target.value))}
+                  />
+                </label>
+                <label className="sf-stock">
+                  <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />
+                  In stock only
+                </label>
+                {filtered && (
+                  <button type="button" className="shop-btn sf-clear" onClick={clearFilters}>
+                    Clear filters
+                  </button>
+                )}
+              </div>
               {visible.length === 0 ? (
-                <p className="state">Nothing found.</p>
+                <p className="state">Nothing found. Try clearing the filters.</p>
               ) : (
                 <ul className="product-grid">
                   {visible.map((p) => {

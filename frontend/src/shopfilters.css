@@ -1,0 +1,54 @@
+/* Shop page: sort, type, price and stock filters */
+.sf-sort {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.sf-sort select {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  color: #111;
+}
+
+.sf-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.4rem;
+  margin-bottom: 1.2rem;
+}
+
+.sf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sf-price,
+.sf-stock {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.sf-price input[type="range"] {
+  width: 150px;
+  accent-color: #111;
+}
+
+.page-products.shop .sf-filters button.sf-clear {
+  background: none;
+  border: none;
+  color: #b3261e;
+  text-decoration: underline;
+  box-shadow: none;
+  font-size: 0.85rem;
+  padding: 0.2rem;
+}
