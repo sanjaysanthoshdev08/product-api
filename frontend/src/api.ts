@@ -357,3 +357,24 @@ export async function fetchMyOrders(token: string, signal?: AbortSignal): Promis
   if (!res.ok) throw new ApiError(res.status, await readError(res));
   return res.json();
 }
+
+// ADMIN only: every customer's orders
+export async function fetchAllOrders(token: string, signal?: AbortSignal): Promise<Order[]> {
+  const res = await fetch("/api/v1/orders/all", {
+    headers: { Authorization: `Bearer ${token}` },
+    signal,
+  });
+  if (!res.ok) throw new ApiError(res.status, await readError(res));
+  return res.json();
+}
+
+// ADMIN only: PLACED | SHIPPED | DELIVERED | CANCELLED
+export async function setOrderStatus(token: string, id: number, status: string): Promise<Order> {
+  const res = await fetch(`/api/v1/orders/${id}/status`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ status }),
+  });
+  if (!res.ok) throw new ApiError(res.status, await readError(res));
+  return res.json();
+}

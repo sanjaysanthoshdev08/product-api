@@ -19,6 +19,7 @@ interface Props {
   onFitting: () => void;
   onOutfit?: () => void;
   onLooks?: () => void; // ADMIN only: Outfit looks page
+  onOrders?: () => void; // ADMIN only: all customer orders
 }
 
 export default function ProductsPage({
@@ -34,6 +35,7 @@ export default function ProductsPage({
   onFitting,
   onOutfit,
   onLooks,
+  onOrders,
 }: Props) {
   const isAdmin = session.role === "ADMIN";
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -151,6 +153,11 @@ export default function ProductsPage({
           {isAdmin && onLooks && (
             <button type="button" className="nav-link" onClick={onLooks}>
               Outfit Looks
+            </button>
+          )}
+          {isAdmin && onOrders && (
+            <button type="button" className="nav-link" onClick={onOrders}>
+              Orders
             </button>
           )}
           {onOutfit && (

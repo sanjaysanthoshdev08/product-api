@@ -1,0 +1,88 @@
+/* Admin Orders page */
+.ao-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.ao-stats div {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #e3e3e3;
+  border-radius: 14px;
+}
+
+.ao-stats span {
+  color: #666;
+  font-size: 0.82rem;
+}
+
+.ao-stats strong {
+  font-size: 1.3rem;
+}
+
+.ao-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.ao-bar .bag-tabs {
+  flex-wrap: wrap;
+}
+
+.ao-search {
+  flex: 1 1 200px;
+  max-width: 320px;
+}
+
+.ao-notice {
+  color: #1b7f3b;
+  margin: 0 0 0.6rem;
+}
+
+.ao-total {
+  margin-left: auto;
+}
+
+.ao-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+  color: #444;
+}
+
+.ao-status select {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  color: #111;
+}
+
+.bag-status.st-shipped {
+  background: #e6eefb;
+  color: #1f4fa8;
+}
+
+.bag-status.st-delivered {
+  background: #e7f6ec;
+  color: #1b7f3b;
+}
+
+.bag-status.st-cancelled {
+  background: #fdeaea;
+  color: #b3261e;
+}
+
+.bag-status.st-placed {
+  background: #fff4d6;
+  color: #8a6100;
+}

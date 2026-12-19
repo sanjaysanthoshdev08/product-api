@@ -6,6 +6,7 @@ import EditProductPage from "./EditProductPage";
 import FittingRoomPage from "./FittingRoomPage";
 import OutfitPage from "./OutfitPage";
 import BagPage from "./BagPage";
+import AdminOrdersPage from "./AdminOrdersPage";
 import { addToItems, loadBagItems, saveBagItems, totalQuantity } from "./bag";
 import type { BagAdd, BagItem } from "./bag";
 import LooksPage from "./LooksPage";
@@ -61,6 +62,8 @@ export default function App() {
   const [outfitOpen, setOutfitOpen] = useState(false);
   // Admin page for ready-made realistic outfit pictures
   const [looksOpen, setLooksOpen] = useState(false);
+  // Admin page listing every customer order
+  const [ordersOpen, setOrdersOpen] = useState(false);
 
   function openOutfit() {
     setSelectedId(null);
@@ -143,6 +146,7 @@ export default function App() {
     setTryOnId(null);
     setOutfitOpen(false);
     setLooksOpen(false);
+    setOrdersOpen(false);
     setBagOpen(false);
     setAtHome(true);
     setView("home");
@@ -211,6 +215,15 @@ export default function App() {
         <LooksPage
           session={session}
           onBack={() => setLooksOpen(false)}
+          onLogout={handleLogout}
+        />
+      );
+    }
+    if (ordersOpen && session.role === "ADMIN") {
+      return (
+        <AdminOrdersPage
+          session={session}
+          onBack={() => setOrdersOpen(false)}
           onLogout={handleLogout}
         />
       );
@@ -348,6 +361,7 @@ export default function App() {
         onFitting={() => openFitting()}
         onOutfit={openOutfit}
         onLooks={() => setLooksOpen(true)}
+        onOrders={() => setOrdersOpen(true)}
       />
     );
   }
