@@ -74,6 +74,8 @@ public class CustomerOrder {
         total = total.add(item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
     }
 
+    public void setStatus(String status) { this.status = status; }
+
     public Long getId() { return id; }
     public String getUsername() { return username; }
     public String getStatus() { return status; }

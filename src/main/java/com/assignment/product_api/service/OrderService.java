@@ -17,9 +17,12 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class OrderService {
+
+    private static final Set<String> STATUSES = Set.of("PLACED", "SHIPPED", "DELIVERED", "CANCELLED");
 
     private final CustomerOrderRepository orderRepository;
     private final ProductRepository productRepository;
@@ -85,6 +88,34 @@ public class OrderService {
     public List<OrderResponse> all() {
         return orderRepository.findAllByOrderByCreatedAtDescIdDesc()
                 .stream().map(this::toResponse).toList();
+    }
+
+    /** Admin: move an order along. Cancelling puts its items back in stock; a cancelled order is final. */
+    @Transactional
+    public OrderResponse changeStatus(Long id, String status) {
+        if (status == null || !STATUSES.contains(status)) {
+            throw new OrderException(HttpStatus.BAD_REQUEST,
+                    "Status must be PLACED, SHIPPED, DELIVERED or CANCELLED.");
+        }
+        CustomerOrder order = orderRepository.findById(id).orElseThrow(() ->
+                new OrderException(HttpStatus.NOT_FOUND, "Order not found."));
+        if (order.getStatus().equals(status)) {
+            return toResponse(order);
+        }
+        if (order.getStatus().equals("CANCELLED")) {
+            throw new OrderException(HttpStatus.CONFLICT, "A cancelled order cannot be changed.");
+        }
+        if (status.equals("CANCELLED")) {
+            List<OrderItem> items = new ArrayList<>(order.getItems());
+            items.sort(Comparator.comparing(OrderItem::getProductId));
+            for (OrderItem item : items) {
+                // a product deleted since the order has nothing to restock
+                productRepository.findByIdForUpdate(item.getProductId()).ifPresent(p ->
+                        p.setQuantity((p.getQuantity() == null ? 0 : p.getQuantity()) + item.getQuantity()));
+            }
+        }
+        order.setStatus(status);
+        return toResponse(orderRepository.save(order));
     }
 
     private static String blankToNull(String s) {

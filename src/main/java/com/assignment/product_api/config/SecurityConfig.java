@@ -117,6 +117,12 @@ public class SecurityConfig {
                                 "/api/v1/orders/all"
                         ).hasRole("ADMIN")
 
+                        // Change an order's status -> ADMIN only
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/v1/orders/**"
+                        ).hasRole("ADMIN")
+
                         // GET products -> USER or ADMIN
                         .requestMatchers(
                                 HttpMethod.GET,
