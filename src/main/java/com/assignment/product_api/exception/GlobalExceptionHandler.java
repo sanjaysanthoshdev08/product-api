@@ -59,6 +59,15 @@ public class GlobalExceptionHandler {
                 exception.getMessage(), request);
     }
 
+    @ExceptionHandler(ReviewException.class)
+    public ResponseEntity<ErrorResponse> handleReview(
+            ReviewException exception,
+            HttpServletRequest request) {
+
+        return build(exception.getStatus(), "Review failed",
+                exception.getMessage(), request);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(
             MethodArgumentNotValidException exception,
